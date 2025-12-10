@@ -8,6 +8,8 @@ import useCurrentUser from '@/hooks/useCurrentUser';
 
 import Avatar from '../Avatar';
 import useLike from '@/hooks/useLike';
+import { BiTrash } from 'react-icons/bi';
+import useDeletePost from '@/hooks/useDeletePost';
 
 interface PostItemProps {
   data: Record<string, any>;
@@ -20,6 +22,10 @@ const PostItem: React.FC<PostItemProps> = ({ data = {}, userId }) => {
 
   const { data: currentUser } = useCurrentUser();
   const { hasLiked, toggleLike } = useLike({
+    postId: data.id,
+    userId
+  });
+  const { canDelete, deletePost } = useDeletePost({
     postId: data.id,
     userId
   });
@@ -44,6 +50,18 @@ const PostItem: React.FC<PostItemProps> = ({ data = {}, userId }) => {
   }, [loginModal, currentUser, toggleLike]);
 
   const LikeIcon = hasLiked ? AiFillHeart : AiOutlineHeart;
+
+  const onDelete = useCallback(async (ev: any) => {
+    ev.stopPropagation();
+
+    if (!currentUser) {
+      return loginModal.onOpen();
+    }
+
+    if (canDelete) {
+      deletePost();
+    }
+  }, [loginModal, currentUser, deletePost, canDelete]);
 
   const createdAt = useMemo(() => {
     if (!data?.createdAt) {
@@ -126,11 +144,29 @@ const PostItem: React.FC<PostItemProps> = ({ data = {}, userId }) => {
                 hover:text-red-500
                 hover:fill-red-
             ">
-              <AiFillHeart color={hasLiked ? 'deeppink' : ''} size={20} />
+              <LikeIcon color={hasLiked ? 'deeppink' : ''} size={20} />
               <p>
                 {data.likedIds.length}
               </p>
             </div>
+            {
+              canDelete && 
+              <div /* DELETE ICON */
+                onClick={onDelete}
+                className="
+                  flex 
+                  flex-row 
+                  items-center 
+                  text-neutral-500 
+                  gap-2 
+                  cursor-pointer 
+                  transition 
+                  hover:text-red-500
+                  hover:fill-red-
+                ">
+                  <BiTrash size={20} />
+              </div>
+            }
           </div>
         </div>
       </div>

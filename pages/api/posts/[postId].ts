@@ -16,24 +16,26 @@ res: NextApiResponse) {
       throw new Error('Invalid ID');
     }
 
-    const post = await prisma.post.findUnique({
-      where: {
-        id: postId,
-      },
-      include: {
-        user: true,
-        comments: {
-          include: {
-            user: true
-          },
-          orderBy: {
-            createdAt: 'desc'
-          }
+    if (req.method === 'GET') {
+      const post = await prisma.post.findUnique({
+        where: {
+          id: postId,
         },
-      },
-    });
-
-    return res.status(200).json(post);
+        include: {
+          user: true,
+          comments: {
+            include: {
+              user: true
+            },
+            orderBy: {
+              createdAt: 'desc'
+            }
+          },
+        },
+      });  
+      
+      return res.status(200).json(post); 
+    }
   } catch (error) {
     console.log(error);
     return res.status(400).end();

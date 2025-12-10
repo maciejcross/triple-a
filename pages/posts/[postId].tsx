@@ -7,12 +7,12 @@ import Header from "@/components/Header";
 import Form from "@/components/Form";
 import PostItem from "@/components/posts/PostItem";
 import CommentFeed from "@/components/posts/CommentFeed";
-// import CommentFeed from "@/components/posts/CommentFeed";
-
+import useCurrentUser from "@/hooks/useCurrentUser";
 
 const PostView = () => {
   const router = useRouter();
   const { postId } = router.query;
+  const { data: currentUser } = useCurrentUser();
 
   const { data: fetchedPost, isLoading } = usePost(postId as string);
 
@@ -27,7 +27,7 @@ const PostView = () => {
   return ( 
     <>
       <Header showBackArrow label="Tweet" />
-      <PostItem data={fetchedPost} />
+      <PostItem userId={fetchedPost?.userId} data={fetchedPost} />
       <Form 
         postId={postId as string} 
         isComment 
